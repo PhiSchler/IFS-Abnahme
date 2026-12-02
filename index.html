@@ -1,0 +1,971 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Abnahme"><meta name="theme-color" content="#0E3A66">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Bauabnahme – Ingenieurbüro für Flottenmanagement Scheller</title>
+<style>
+/* Design V4 „Blaupause“: Pausenblau, Orange als Akzent, Arial-nah. Eine Spalte, iPad hoch und quer, Trefferflächen ≥ 44 px */
+:root {
+  --bg: #F3F4F2; --panel: #FFFFFF; --ink: #202224; --muted: #575C5F; --line: #C7CBC9; --soft: #E9EBE8;
+  --blau: #0E3A66; --blau-tief: #0A2B4D; --blau-hell: #DCE7F2; --orange: #F08A24; --orange-dk: #A84E05; --orange-hell: #FDE8D3;
+  --primary: #0E3A66; --primary-ink: #FFFFFF;
+  --io: #2E7D32; --io-bg: #E5F2E6; --offen: #8A5A00; --offen-bg: #FBF0DC; --mangel: #B3261E; --mangel-bg: #FBE4E2; --entf: #5E6066; --entf-bg: #E9E9EC;
+  --sig: #0A2B4D; --f: Arial, -apple-system, "Helvetica Neue", Helvetica, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121417; --panel: #1C1F23; --ink: #ECEDEC; --muted: #A4A9AC; --line: #363A3F; --soft: #262A2F;
+  --blau-hell: #1B2C3F; --orange-hell: #3A2A1A; --primary: #6FA3D8; --primary-ink: #0A1420; --orange-dk: #F3A65A;
+  --io: #7CC981; --io-bg: #1F3321; --offen: #E9B45A; --offen-bg: #3A2E18; --mangel: #F08A82; --mangel-bg: #3D201E; --entf: #B4B6BC; --entf-bg: #303033; color-scheme: dark } }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f); font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--blau); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--blau); color: #fff; border-bottom: 3px solid var(--orange);
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
+.bar-in { max-width: 960px; margin: 0 auto; display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.bar img { height: 30px; border-radius: 3px; display: block; }
+.bar h1 { font-size: 17px; margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.net { font-size: 12px; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.16); white-space: nowrap; }
+.net.off { background: var(--orange); color: #18191B; font-weight: 700; }
+.save { font-size: 12px; opacity: .8; white-space: nowrap; }
+main { max-width: 960px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 90px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 16px; }
+button, .btn { font: 700 15px var(--f); min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+button.ghost { background: transparent; }
+button.danger { color: var(--mangel); }
+button.sm { min-height: 36px; font-size: 13px; padding: 0 10px; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+input, textarea, select { font: 16px var(--f); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; min-height: 44px; }
+textarea { resize: vertical; min-height: 60px; }
+label.lbl { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+label.cb { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px; }
+label.cb input { width: 24px; height: 24px; min-height: 0; accent-color: var(--blau); flex: 0 0 auto; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sp { justify-content: space-between; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.info { background: var(--blau-hell); border-color: transparent; }
+.warnbox { background: var(--orange-hell); border-color: transparent; }
+h2 { font-size: 20px; margin: 0; color: var(--primary); text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.muted { color: var(--muted); } .small { font-size: 13px; }
+.chip { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.chip.vorbereitet { background: var(--soft); color: var(--muted); }
+.chip.bearbeitung { background: var(--offen-bg); color: var(--offen); }
+.chip.erfasst, .chip.kunde { background: var(--blau-hell); color: var(--primary); }
+.chip.abgeschlossen { background: var(--io-bg); color: var(--io); }
+.chip.uebung { background: var(--entf-bg); color: var(--entf); }
+.art { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 2px 7px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+.art.MUSS { color: var(--primary); } .art.WUNSCH { color: var(--orange-dk); } .art.OPTION { color: var(--entf); border-style: dashed; } .art.HINWEIS { color: var(--muted); border-style: dotted; }
+.s-io { background: var(--io-bg); color: var(--io); } .s-offen { background: var(--offen-bg); color: var(--offen); }
+.s-mangel { background: var(--mangel-bg); color: var(--mangel); } .s-entfaellt { background: var(--entf-bg); color: var(--entf); }
+.s-none { background: var(--soft); color: var(--muted); }
+.counts { display: flex; gap: 6px; flex-wrap: wrap; }
+.kgrp { display: grid; gap: 10px; }
+.kunde-h { font-size: 15px; font-weight: 700; color: var(--muted); margin: 6px 0 -4px; }
+.vh { cursor: pointer; text-align: left; display: grid; justify-content: stretch; justify-items: start; gap: 6px; width: 100%; min-height: 0; padding: 16px; font-weight: 400; }
+.vh .t { font-size: 18px; font-weight: 700; color: var(--primary); }
+.chron { list-style: none; margin: 0; padding: 0; display: grid; }
+.chron li { display: grid; grid-template-columns: 92px 18px 1fr; gap: 0 10px; }
+.chron .d { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--muted); padding-top: 14px; text-align: right; }
+.chron .rail { position: relative; }
+.chron .rail::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.chron .rail::after { content: ""; position: absolute; left: 3px; top: 17px; width: 12px; height: 12px; border-radius: 50%; background: var(--panel); border: 2px solid var(--orange); }
+.chron li.done .rail::after { background: var(--orange); }
+.chron .card { margin: 6px 0; }
+.chron .openp { width: 100%; text-align: left; display: grid; justify-content: stretch; justify-items: stretch; gap: 4px; padding: 0; border: 0; background: none; font-weight: 400; min-height: 0; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.tabs button { flex: 0 0 auto; }
+.tabs button[aria-selected="true"] { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.prog { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; display: flex; }
+.prog span { display: block; height: 100%; }
+.tools { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 63px); z-index: 5; background: var(--bg); padding: 8px 0; display: grid; gap: 8px; }
+.tools .row > * { flex: 1 1 160px; }
+.fl { display: flex; gap: 6px; overflow-x: auto; }
+.fl button { flex: 0 0 auto; }
+.fl button[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.kap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; margin: 10px 0 -4px; }
+.kap .kt { font-size: 15px; font-weight: 700; color: var(--primary); }
+.khint { font-size: 13px; color: var(--muted); }
+.pos { display: grid; gap: 10px; scroll-margin-top: 180px; }
+.pos.zusatz { border-style: dashed; }
+.pos-h { display: flex; gap: 10px; align-items: flex-start; }
+.pos-h .n { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 48px; padding-top: 1px; }
+.pos-h .tx { flex: 1; min-width: 0; white-space: pre-line; }
+.zus { background: var(--blau-hell); border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+.zus b { color: var(--primary); }
+details.mehr summary { cursor: pointer; font-size: 13px; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
+details.mehr div { font-size: 14px; display: grid; gap: 4px; padding-top: 4px; }
+.vorher { font-size: 13px; color: var(--offen); }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.seg button { font-size: 15px; }
+.seg button[aria-pressed="true"].io { background: var(--io); border-color: var(--io); color: var(--panel); }
+.seg button[aria-pressed="true"].offen { background: var(--offen); border-color: var(--offen); color: var(--panel); }
+.seg button[aria-pressed="true"].mangel { background: var(--mangel); border-color: var(--mangel); color: var(--panel); }
+.seg button[aria-pressed="true"].entfaellt { background: var(--entf); border-color: var(--entf); color: var(--panel); }
+.pos .more { display: grid; grid-template-columns: 1fr 190px 180px; gap: 10px; }
+@media (max-width: 620px) { .pos .more { grid-template-columns: 1fr; } .seg button { font-size: 13px; padding: 0 4px; } }
+.thumbs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.thumbs img { width: 84px; height: 84px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); cursor: pointer; }
+.addfoto { width: 84px; height: 84px; flex-direction: column; font-size: 13px; padding: 0; }
+.todo { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; }
+.todo .z { font-weight: 700; font-variant-numeric: tabular-nums; padding-top: 10px; }
+.todo .f { display: grid; grid-template-columns: 1fr 160px 150px 44px; gap: 8px; }
+@media (max-width: 700px) { .todo .f { grid-template-columns: 1fr 1fr; } }
+.chk { width: 44px; height: 44px; accent-color: var(--blau); }
+.tln { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--soft); }
+.fzg { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; }
+.pad { position: relative; border: 1px dashed var(--muted); border-radius: 8px; background: #FFFFFF; height: 190px; touch-action: none; }
+.pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.pad .base { position: absolute; left: 16px; right: 16px; bottom: 40px; border-bottom: 1px solid #B8B8B4; pointer-events: none; }
+.pad .hint { position: absolute; left: 16px; bottom: 14px; font-size: 12px; color: #8A8A86; pointer-events: none; }
+.sigimg { background: #FFFFFF; border: 1px solid var(--line); border-radius: 8px; padding: 8px; max-width: 100%; }
+.sigimg img { max-height: 120px; display: block; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+td.n { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--blau-tief); color: #fff; padding: 12px 18px; border-radius: 10px; z-index: 60; max-width: calc(100% - 32px); font-size: 15px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.ov { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 40; display: grid; grid-template-rows: 1fr auto; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); gap: 12px; }
+.ov img { max-width: 100%; max-height: 100%; object-fit: contain; margin: auto; display: block; }
+.ov .row { justify-content: center; }
+.dlg { position: fixed; inset: 0; z-index: 45; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px 16px; overflow-y: auto; }
+.dlg > .card { max-width: 620px; width: 100%; max-height: calc(100vh - 40px); overflow-y: auto; }
+.kapl { display: grid; gap: 0; max-height: 280px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; }
+.empty { text-align: center; padding: 28px 16px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: up .18s ease-out; } @keyframes up { from { opacity: 0; transform: translate(-50%, 8px); } } }
+@media print { .bar, .noprint, .tabs, .tools { display: none !important; } body { background: #fff; color: #000; } .card { border: none; padding: 0; } }
+</style></head><body>
+<div class="bar"><div class="bar-in">
+  <img src="data:image/png;base64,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" alt="Logo Ingenieurbüro für Flottenmanagement Scheller">
+  <h1 id="bartitle">Bauabnahmen</h1>
+  <span class="save" id="savestate"></span>
+  <span class="net" id="net">online</span>
+</div></div>
+<main id="app"><div class="empty">Daten werden geladen …</div></main>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileImg" accept="image/*" multiple hidden>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+<input type="file" id="fileLB" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+
+<script id="seed" type="application/json">{"format": "ifs-abnahme", "version": 1, "erstellt": "2026-12-02", "vorhaben": [{"id": "uebung-v", "kunde": "Musterkunde (Übung)", "titel": "Übungsvorhaben Musterfahrzeug", "vergabe": "", "an": "Musterlieferant GmbH", "nu": "", "fabrikat": "", "lbDatei": "Übungsdaten (fiktiv)", "lbKapitel": [{"titel": "3 Fahrgestell, Maße und Massen", "positionen": [{"id": "u1", "pos": "3.01", "text": "Radstand höchstens 3.900 mm.", "art": "MUSS", "begr": "Wendigkeit auf Betriebshöfen.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j · 3.800 mm", "nachweis": "Datenblatt", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u2", "pos": "3.02", "text": "Technisch zulässige Gesamtmasse mindestens 18.000 kg.", "art": "MUSS", "begr": "Nutzlastreserve.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j · 18.600 kg", "nachweis": "Datenblatt", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u3", "pos": "3.03", "text": "Gesamtbreite einschließlich seitlicher Sensoren möglichst gering.", "art": "WUNSCH", "begr": "Geringeres Anfahrrisiko an Engstellen.", "wertung": "Wertung nach Anlage 2", "zusage": "2.590 mm", "nachweis": "Maßblatt", "status": null, "notiz": "", "messwert": "", "fotos": []}]}, {"titel": "6 Räder und Reifen", "positionen": [{"id": "u4", "pos": "6.01", "text": "Bereifung Vorderachse 385/65 R 22.5, Ganzjahresreifen mit Kennzeichnung M+S und Schneeflockensymbol.", "art": "MUSS", "begr": "Winterdiensttauglichkeit.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Datenblatt", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u5", "pos": "6.02", "text": "Reifendruckkontrollsystem mit Anzeige im Kombiinstrument.", "art": "MUSS", "begr": "Vermeidung von Reifenschäden.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}]}, {"titel": "13 Sonstiges", "positionen": [{"id": "u6", "pos": "13.01", "text": "Standgeräusch nach UN/ECE-R 51.03 (0,5 m Abstand, 45° zur Mündung der Abgasanlage); Messwert angeben.", "art": "MUSS", "begr": "Lärmschutz bei Einsätzen in Wohngebieten.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "78 dB(A)", "nachweis": "Messprotokoll", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u7", "pos": "13.02", "text": "Vorbeifahrgeräusch nach UN/ECE-R 51.03; Messwert angeben.", "art": "MUSS", "begr": "Lärmschutz.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "77 dB(A)", "nachweis": "Typgenehmigung", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u8", "pos": "13.03", "text": "Beleuchtungseinrichtungen an Fahrzeug und Aufbau vollständig in LED-Ausführung.", "art": "MUSS", "begr": "Lebensdauer und Energiebedarf.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u9", "pos": "13.04", "text": "Design des Auftraggebers: Farbe, Folierung, Schriftzug.", "art": "MUSS", "begr": "Einheitliches Erscheinungsbild.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u10", "pos": "13.05", "text": "Warnmarkierung nach DIN 30710, gesetzeskonform und an die Konturen des Fahrzeugs angepasst.", "art": "MUSS", "begr": "Erkennbarkeit im Straßenverkehr.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u11", "pos": "13.06", "text": "Kennleuchten mit gelben LED und weißem Glas.", "art": "MUSS", "begr": "Vorgabe des Auftraggebers.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u12", "pos": "13.07", "text": "Rückfahrkamera mit Monitor im Fahrerhaus.", "art": "OPTION", "begr": "Sicht beim Rückwärtsfahren.", "wertung": "Option, nicht gewertet", "zusage": "angeboten", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}]}], "zusagen": 12, "fahrzeuge": [{"kennzeichen": "XX-YY 000", "fin": "*0000000"}]}], "protokolle": [{"id": "uebung", "vorhabenId": "uebung-v", "art": "Übungsabnahme", "datum": "2026-12-02", "zeit": "", "ort": "Musterstraße 1, 00000 Musterstadt", "status": "vorbereitet", "uebung": true, "teilnehmer": [{"name": "Erika Musterfrau", "rolle": "Auftraggeber", "funktion": "Fuhrparkleitung", "firma": "Musterkunde", "anwesend": false}, {"name": "Max Mustermann", "rolle": "Auftragnehmer", "funktion": "Vertrieb", "firma": "Musterlieferant GmbH", "anwesend": false}], "kapitel": [{"titel": "3 Fahrgestell, Maße und Massen", "positionen": [{"id": "u1", "pos": "3.01", "text": "Radstand höchstens 3.900 mm.", "art": "MUSS", "begr": "Wendigkeit auf Betriebshöfen.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j · 3.800 mm", "nachweis": "Datenblatt", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u2", "pos": "3.02", "text": "Technisch zulässige Gesamtmasse mindestens 18.000 kg.", "art": "MUSS", "begr": "Nutzlastreserve.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j · 18.600 kg", "nachweis": "Datenblatt", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u3", "pos": "3.03", "text": "Gesamtbreite einschließlich seitlicher Sensoren möglichst gering.", "art": "WUNSCH", "begr": "Geringeres Anfahrrisiko an Engstellen.", "wertung": "Wertung nach Anlage 2", "zusage": "2.590 mm", "nachweis": "Maßblatt", "status": null, "notiz": "", "messwert": "", "fotos": []}]}, {"titel": "6 Räder und Reifen", "positionen": [{"id": "u4", "pos": "6.01", "text": "Bereifung Vorderachse 385/65 R 22.5, Ganzjahresreifen mit Kennzeichnung M+S und Schneeflockensymbol.", "art": "MUSS", "begr": "Winterdiensttauglichkeit.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Datenblatt", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u5", "pos": "6.02", "text": "Reifendruckkontrollsystem mit Anzeige im Kombiinstrument.", "art": "MUSS", "begr": "Vermeidung von Reifenschäden.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}]}, {"titel": "13 Sonstiges", "positionen": [{"id": "u6", "pos": "13.01", "text": "Standgeräusch nach UN/ECE-R 51.03 (0,5 m Abstand, 45° zur Mündung der Abgasanlage); Messwert angeben.", "art": "MUSS", "begr": "Lärmschutz bei Einsätzen in Wohngebieten.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "78 dB(A)", "nachweis": "Messprotokoll", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u7", "pos": "13.02", "text": "Vorbeifahrgeräusch nach UN/ECE-R 51.03; Messwert angeben.", "art": "MUSS", "begr": "Lärmschutz.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "77 dB(A)", "nachweis": "Typgenehmigung", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u8", "pos": "13.03", "text": "Beleuchtungseinrichtungen an Fahrzeug und Aufbau vollständig in LED-Ausführung.", "art": "MUSS", "begr": "Lebensdauer und Energiebedarf.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u9", "pos": "13.04", "text": "Design des Auftraggebers: Farbe, Folierung, Schriftzug.", "art": "MUSS", "begr": "Einheitliches Erscheinungsbild.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u10", "pos": "13.05", "text": "Warnmarkierung nach DIN 30710, gesetzeskonform und an die Konturen des Fahrzeugs angepasst.", "art": "MUSS", "begr": "Erkennbarkeit im Straßenverkehr.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u11", "pos": "13.06", "text": "Kennleuchten mit gelben LED und weißem Glas.", "art": "MUSS", "begr": "Vorgabe des Auftraggebers.", "wertung": "Ausschluss bei Nichterfüllung", "zusage": "erfüllt: j", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}, {"id": "u12", "pos": "13.07", "text": "Rückfahrkamera mit Monitor im Fahrerhaus.", "art": "OPTION", "begr": "Sicht beim Rückwärtsfahren.", "wertung": "Option, nicht gewertet", "zusage": "angeboten", "nachweis": "Eigenerklärung", "status": null, "notiz": "", "messwert": "", "fotos": []}]}], "todos": [], "fotos": [], "unterschriften": [], "notiz": "", "ergebnisNotiz": ""}]}</script>
+<script>
+/* LB-Import: liest eine IFS-Leistungsbeschreibung (.xlsx) ohne Fremdbibliothek.
+   Läuft im Browser (iPad, Safari ab 16.4) und in Node ab 18 (für Tests). */
+const LB = (() => {
+  const td = new TextDecoder('utf-8');
+  const ent = s => s.replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, (m, e) =>
+    e === 'lt' ? '<' : e === 'gt' ? '>' : e === 'amp' ? '&' : e === 'quot' ? '"' : e === 'apos' ? "'" :
+    String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)));
+
+  async function inflate(bytes) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('Dieses Gerät kann Excel-Dateien nicht entpacken (iPadOS 16.4 oder neuer nötig).');
+    const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  async function unzip(buf) {
+    const b = new Uint8Array(buf), dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    let e = b.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('Keine Excel-Datei (.xlsx).');
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = {};
+    for (let i = 0; i < n; i++) {
+      const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true),
+        xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const name = td.decode(b.subarray(p + 46, p + 46 + nl));
+      const ds = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+      out[name] = { meth, data: b.subarray(ds, ds + csz) };
+      p += 46 + nl + xl + cl;
+    }
+    return { async text(name) { const f = out[name]; if (!f) return null; return td.decode(f.meth === 8 ? await inflate(f.data) : f.data); } };
+  }
+  const colNum = c => [...c].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0);
+  function cellsOf(xml, shared) {
+    const rows = {};
+    for (const m of xml.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const a = m[1], body = m[2] || ''; const r = /\br="([A-Z]+)(\d+)"/.exec(a); if (!r) continue;
+      const t = (/\bt="(\w+)"/.exec(a) || [])[1]; let v = '';
+      if (t === 's') { const x = /<v>([^<]*)<\/v>/.exec(body); v = x ? shared[+x[1]] ?? '' : ''; }
+      else if (t === 'inlineStr') v = [...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => ent(x[1])).join('');
+      else { const x = /<v>([^<]*)<\/v>/.exec(body); v = x ? ent(x[1]) : ''; }
+      (rows[+r[2]] = rows[+r[2]] || {})[colNum(r[1])] = String(v).trim();
+    }
+    return rows;
+  }
+  async function read(buf) {
+    const z = await unzip(buf);
+    const ss = await z.text('xl/sharedStrings.xml') || '';
+    const shared = [...ss.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => [...m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => ent(x[1])).join(''));
+    const wb = await z.text('xl/workbook.xml'), rel = await z.text('xl/_rels/workbook.xml.rels');
+    const tgt = {}; for (const m of rel.matchAll(/<Relationship\b[^>]*>/g)) { const id = /Id="([^"]+)"/.exec(m[0])[1], t = /Target="([^"]+)"/.exec(m[0])[1]; tgt[id] = t.replace(/^\/?xl\//, '').replace(/^\//, ''); }
+    const sheets = {};
+    for (const m of wb.matchAll(/<sheet\b[^>]*>/g)) { const nm = ent(/name="([^"]*)"/.exec(m[0])[1]), id = /r:id="([^"]+)"/.exec(m[0])[1]; sheets[nm] = 'xl/' + tgt[id]; }
+    return { names: Object.keys(sheets), async rows(name) { const x = await z.text(sheets[name]); return x ? cellsOf(x, shared) : {}; } };
+  }
+
+  const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  /* Positionsliste aus dem Blatt „Leistungsbeschreibung“ */
+  async function parse(buf, fileName) {
+    const book = await read(buf);
+    const lbName = book.names.find(n => /^leistungsbeschreibung$/i.test(n.trim())) || book.names.find(n => /leistungsbeschreibung|anforderung/i.test(n));
+    if (!lbName) throw new Error('Kein Blatt „Leistungsbeschreibung“ gefunden. Blätter: ' + book.names.join(', '));
+    const rows = await book.rows(lbName), nums = Object.keys(rows).map(Number).sort((a, b) => a - b);
+    let hr = null, col = {};
+    for (const r of nums.slice(0, 40)) {
+      const row = rows[r]; const c = {};
+      for (const [k, v] of Object.entries(row)) { const t = norm(v);
+        if (/^pos/.test(t)) c.pos = +k; else if (/^anforderung|^leistung|^beschreibung/.test(t)) c.text = c.text || +k;
+        else if (t === 'art' || /^muss.*wunsch|^kriterium/.test(t)) c.art = +k; else if (/^begr/.test(t)) c.begr = +k;
+        else if (/^wertung/.test(t)) c.wertung = +k; else if (/^erf[üu]llt/.test(t)) c.erfuellt = +k;
+        else if (/angabe.*bieter|^angebot/.test(t)) c.angebot = +k; else if (/^nachweis/.test(t)) c.nachweis = +k; }
+      if (c.pos && c.text) { hr = r; col = c; break; }
+    }
+    if (!hr) throw new Error('Kopfzeile mit „Pos.“ und „Anforderung“ nicht gefunden.');
+    const kapitel = []; let k = null, warn = [];
+    for (const r of nums.filter(n => n > hr)) {
+      const row = rows[r], pos = row[col.pos] || '', text = row[col.text] || '';
+      if (!pos && !text) continue;
+      if (/^\d+$/.test(pos) || (!pos && text && !row[col.art])) { if (!pos && k) { k.hinweis = (k.hinweis ? k.hinweis + ' ' : '') + text; continue; }
+        k = { titel: `${pos} ${text}`.trim(), positionen: [] }; kapitel.push(k); continue; }
+      if (!k) { k = { titel: 'Ohne Kapitel', positionen: [] }; kapitel.push(k); }
+      const art = (row[col.art] || '').toUpperCase().replace(/[^A-ZÄÖÜ]/g, '');
+      k.positionen.push({ id: 'p' + pos.replace(/\W/g, '_') + '_' + r, pos, text, art: ['MUSS', 'WUNSCH', 'OPTION', 'SOLL'].includes(art) ? (art === 'SOLL' ? 'WUNSCH' : art) : (art || ''),
+        begr: row[col.begr] || '', wertung: row[col.wertung] || '', zusage: [row[col.erfuellt] ? 'erfüllt: ' + row[col.erfuellt] : '', row[col.angebot] || ''].filter(Boolean).join(' · '),
+        nachweis: row[col.nachweis] || '', status: null, notiz: '', messwert: '', fotos: [] });
+    }
+    if (!kapitel.some(x => x.positionen.length)) throw new Error('Keine Positionen gefunden.');
+    /* Deckblatt: Kunde, Gegenstand, Vergabenummer */
+    const meta = { kunde: '', titel: '', vergabe: '', datei: fileName || '' };
+    const db = book.names.find(n => /deckblatt/i.test(n));
+    if (db) { const d = await book.rows(db);
+      for (const r of Object.keys(d).map(Number).sort((a, b) => a - b)) { const row = d[r], vals = Object.values(row);
+        const lab = norm(vals[0]), val = vals[1] || '';
+        if (/^kunde$/.test(lab) && val) meta.kunde = val;
+        else if (/^auftraggeber$/.test(lab) && val && !meta.kunde) meta.kunde = val;
+        else if (/^(vergabenummer|vergabe- bzw\. aktenzeichen)/.test(lab) && val && !/^\[offen/.test(val) && !meta.vergabe) meta.vergabe = val;
+        else if (/^beschaffungsgegenstand$/.test(lab) && val && !meta.titel) meta.titel = val;
+        else if (/^leistungsbeschreibung ·/.test(lab) && d[r + 1]) { const t = Object.values(d[r + 1])[0]; if (t) meta.titel = t; } } }
+    for (const k of ['kunde', 'vergabe']) { const v = meta[k]; if (/^\[(offen|az)/i.test(v)) meta[k] = ''; else meta[k] = v.replace(/\s*\[[^\]]*\]\s*/g, ' ').replace(/^\s+|\s+$/g, ''); }
+    const fp = (fileName || '').replace(/\.xlsx$/i, '').split(' - ');
+    if (!meta.kunde && fp.length >= 4 && /^\d{4}-\d\d-\d\d$/.test(fp[0])) meta.kunde = fp[2];
+    if (!meta.titel && fileName) meta.titel = fileName.replace(/\.xlsx$/i, '').split(' - ').pop();
+    const zusagen = kapitel.flatMap(x => x.positionen).filter(p => p.zusage).length;
+    return { kapitel, meta, blatt: lbName, zusagen, warn };
+  }
+
+  /* Standardprüfpunkte des Ingenieurbüros (Projektvorgabe). Fehlen sie in der LB, werden sie als Hinweis ergänzt. */
+  const STANDARD = [
+    { key: 'stand', test: t => /51\.03/.test(t) && /stand/i.test(t), text: 'Standgeräusch nach UN/ECE-R 51.03 (0,5 m Abstand, 45° zur Mündung der Abgasanlage) – Messwert, Messgerät und Messbedingungen erfassen; Vergleich mit dem Wert der Übereinstimmungsbescheinigung', mess: true },
+    { key: 'vorbei', test: t => /51\.03/.test(t) && /vorbeifahr/i.test(t), text: 'Vorbeifahrgeräusch nach UN/ECE-R 51.03 – Nachweis prüfen' },
+    { key: 'led', test: t => /\bLED\b/.test(t) && /beleuchtung|leuchte/i.test(t), text: 'Beleuchtungseinrichtungen an Fahrzeug und Geräten vollständig in LED-Ausführung' },
+    { key: 'design', test: t => /design|folierung|schriftzug/i.test(t), text: 'Design des Auftraggebers: Farbe, Folierung, Schriftzug' },
+    { key: 'din', test: t => /30710/.test(t), text: 'Warnmarkierung nach DIN 30710, gesetzeskonform und an die Konturen des Fahrzeugs angepasst' },
+    { key: 'kenn', test: t => /kennleuchte/i.test(t), text: 'Kennleuchten mit gelben LED und weißem Glas' },
+  ];
+  const UEBERGABE = [
+    'Fahrzeug-Identifizierungsnummer (FIN) stimmt mit Angebot, Übereinstimmungsbescheinigung und Fahrzeug überein',
+    'Zulassungsunterlagen bzw. Übereinstimmungsbescheinigung (CoC) und Gutachten für Aufbauten übergeben',
+    'Betriebs- und Wartungsanleitungen (Fahrgestell und Aufbau) in deutscher Sprache übergeben',
+    'Prüfbescheinigungen für prüfpflichtige Aufbauten und Geräte übergeben (soweit vorhanden)',
+    'Fahrzeugschlüssel und Zubehör vollständig (Anzahl in Notiz)',
+    'Einweisung des Bedienpersonals durchgeführt (Teilnehmer und Dauer in Notiz)',
+    'Verwiegung: Leermasse und Achslasten gegen Angebot bzw. Achslastberechnung (Werte in Ist-Wert)',
+    'Probefahrt und Funktionsprüfung des Aufbaus in allen Betriebsarten durchgeführt',
+    'EG-/EU-Konformitätserklärung für den Aufbau (soweit Maschine) übergeben',
+    'Kilometerstand bzw. Betriebsstunden bei Übergabe (Wert in Ist-Wert)',
+  ];
+  function ergaenzen(kapitel, { standard = true, uebergabe = true } = {}) {
+    const all = kapitel.flatMap(k => k.positionen);
+    const fehlt = standard ? STANDARD.filter(s => !all.some(p => s.test(p.text))) : [];
+    const out = [...kapitel];
+    if (fehlt.length) out.push({ titel: 'Z Ergänzende technische Feststellungen (ohne Mangelbewertung)', zusatz: true,
+      hinweis: 'Diese Punkte sind in der Leistungsbeschreibung nicht ausdrücklich genannt. Ob sie geschuldet sind, ist im Einzelfall zu prüfen.',
+      positionen: fehlt.map((s, i) => ({ id: 'z_' + s.key, pos: 'Z.' + String(i + 1).padStart(2, '0'), text: s.text, art: 'HINWEIS', begr: '', wertung: '', zusage: '', nachweis: s.mess ? 'Messprotokoll' : '', status: null, notiz: '', messwert: '', fotos: [] })) });
+    if (uebergabe) out.push({ titel: 'Ü Übergabe und Unterlagen', zusatz: true, hinweis: 'Allgemeine Übergabeprüfung. Was davon geschuldet ist, ergibt sich aus der Leistungsbeschreibung und dem Vertrag.',
+      positionen: UEBERGABE.map((t, i) => ({ id: 'ue' + (i + 1), pos: 'Ü.' + String(i + 1).padStart(2, '0'), text: t, art: 'HINWEIS', begr: '', wertung: '', zusage: '', nachweis: '', status: null, notiz: '', messwert: '', fotos: [] })) });
+    return { kapitel: out, fehlt: fehlt.map(f => f.key) };
+  }
+  return { parse, ergaenzen, read, STANDARD };
+})();
+
+
+</script>
+<script>
+(() => {
+'use strict';
+/* ================================================================ Speicher (IndexedDB, Rückfall: Arbeitsspeicher) */
+const DBN = 'ifs-abnahme', DBV = 1, FORMAT = 'ifs-abnahme';
+let idb = null; const mem = { vorhaben: new Map(), protokolle: new Map(), blobs: new Map(), meta: new Map() };
+function openDB() {
+  return new Promise(res => {
+    try {
+      const r = indexedDB.open(DBN, DBV);
+      r.onupgradeneeded = () => { const d = r.result;
+        d.createObjectStore('vorhaben', { keyPath: 'id' }); d.createObjectStore('protokolle', { keyPath: 'id' });
+        d.createObjectStore('blobs', { keyPath: 'id' }); d.createObjectStore('meta', { keyPath: 'k' }); };
+      r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null);
+    } catch (e) { res(null); }
+  });
+}
+const keyOf = (s, o) => s === 'meta' ? o.k : o.id;
+const st = (s, mode) => idb.transaction(s, mode).objectStore(s);
+const req = r => new Promise((a, b) => { r.onsuccess = () => a(r.result); r.onerror = () => b(r.error); });
+async function dbGet(s, k) { if (!idb) return mem[s].get(k); return req(st(s, 'readonly').get(k)); }
+async function dbAll(s) { if (!idb) return [...mem[s].values()]; return req(st(s, 'readonly').getAll()); }
+async function dbPut(s, o) { if (!idb) { mem[s].set(keyOf(s, o), o); return; } return req(st(s, 'readwrite').put(o)); }
+async function dbDel(s, k) { if (!idb) { mem[s].delete(k); return; } return req(st(s, 'readwrite').delete(k)); }
+
+/* ================================================================ Hilfen */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const de = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return d ? `${d}.${m}.${y}` : iso; };
+const STAT = { io: 'i. O.', offen: 'offen', mangel: 'Mangel', entfaellt: 'entfällt' };
+const statLabel = (s, art) => s === 'mangel' && art === 'HINWEIS' ? 'Abweichung' : STAT[s];
+const PSTAT = { vorbereitet: 'vorbereitet', bearbeitung: 'in Bearbeitung', erfasst: 'erfasst – Protokoll im Chat', abgeschlossen: 'abgeschlossen' };
+const ARTEN = ['Bauabnahme', 'Zwischenabnahme (Fahrgestell)', 'Endabnahme', 'Übergabe / Auslieferung', 'Nachabnahme (Mängelbeseitigung)', 'Erstmusterprüfung'];
+const PRUEFART = ['', 'Messung', 'Sichtprüfung', 'Funktionsprüfung', 'Dokumentenprüfung'];
+const ERKL = ['', 'Abnahme erklärt', 'Abnahme unter Vorbehalt erklärt', 'Abnahme verweigert', 'Keine Erklärung – nur technische Prüfung'];
+const VSTRAFE = ['', 'Vertragsstrafe wird vorbehalten', 'Kein Vorbehalt der Vertragsstrafe', 'Keine Vertragsstrafe vereinbart'];
+const ROLLEN = ['Auftraggeber', 'Auftragnehmer', 'Ingenieurbüro', 'Sonstige'];
+let toastT;
+function toast(msg) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 4200); }
+const allPos = p => (p.kapitel || []).flatMap(k => k.positionen);
+function counts(p) { const c = { io: 0, offen: 0, mangel: 0, entfaellt: 0, none: 0, mussMangel: 0, mussNone: 0 };
+  allPos(p).forEach(x => { c[x.status || 'none']++; if (x.art === 'MUSS' && x.status === 'mangel') c.mussMangel++; if (x.art === 'MUSS' && !x.status) c.mussNone++; }); return c; }
+function countChips(p) { const c = counts(p); return ['io', 'offen', 'mangel', 'entfaellt'].filter(k => c[k]).map(k => `<span class="chip s-${k}">${c[k]} ${STAT[k]}</span>`).join('') +
+  (c.none ? `<span class="chip s-none">${c.none} ohne Ergebnis</span>` : '') + (c.mussMangel ? `<span class="chip s-mangel">davon ${c.mussMangel} MUSS-Mängel</span>` : ''); }
+const statusChip = p => p.uebung ? `<span class="chip uebung">Übung</span>` : `<span class="chip ${p.status}">${PSTAT[p.status] || p.status}</span>`;
+const artTag = a => a ? `<span class="art ${esc(a)}">${esc(a)}</span>` : '';
+const blank = x => ({ ...x, status: null, notiz: '', messwert: '', pruefart: '', fotos: [] });
+const locked = p => !!p && (p.unterschriften || []).length > 0;
+function inhalt(p) { return JSON.stringify({ datum: p.datum || '', ablieferung: p.ablieferung || '', art: p.art || '',
+  pos: allPos(p).map(x => [x.id, x.status || '', x.notiz || '', x.messwert || '', x.pruefart || '']),
+  todos: (p.todos || []).map(t => [t.nr, t.text || '', t.wer || '', t.frist || '']),
+  erklaerung: p.erklaerung || '', vorbehalte: p.vorbehalte || '', vstrafe: p.vstrafe || '', ergebnis: p.ergebnisNotiz || '', an: p.anmerkungAN || '' }); }
+async function inhaltHash(p) { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(inhalt(p))); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } }
+async function meinName() { const m = await dbGet('meta', 'ich'); return m && m.v || null; }
+
+/* ================================================================ Zustand */
+const S = { view: 'home', vid: null, tab: 'pruef', filter: 'alle', kap: 'alle', q: '', prot: null, armed: null };
+let saveT;
+function touch() {
+  if (!S.prot) return;
+  if (S.prot.status === 'vorbereitet' || S.prot.status === 'erfasst') S.prot.status = 'bearbeitung';
+  S.prot.geaendert = new Date().toISOString();
+  $('#savestate').textContent = 'speichert …';
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => { try { await dbPut('protokolle', S.prot); $('#savestate').textContent = 'gespeichert'; } catch (e) { $('#savestate').textContent = 'nicht gespeichert'; toast('Speichern fehlgeschlagen: ' + e.message); } }, 350);
+}
+async function flush() { if (S.prot) { clearTimeout(saveT); await dbPut('protokolle', S.prot); } }
+
+/* ================================================================ Seiten */
+async function render() {
+  const app = $('#app');
+  if (S.view === 'home') app.innerHTML = await vHome();
+  else if (S.view === 'vorhaben') app.innerHTML = await vVorhaben();
+  else if (S.view === 'prot') app.innerHTML = await vProt();
+  await hydrate();
+  if (S.view === 'prot' && locked(S.prot)) document.querySelectorAll('#app [data-bind],#app [data-pbind],#app [data-tbind],#app [data-vbind],#app [data-fbind],#app [data-act=stat],#app [data-act=bulk],#app [data-act=cam],#app [data-act=mediathek],#app [data-act=addTodo],#app [data-act=addTln],#app [data-act=delTln],#app [data-act=anw],#app [data-act=todoDone],#app [data-act=addFzg],#app [data-act=delFzg],#app #nt-name,#app #nt-rolle,#app #nt-fkt,#app #nt-firma').forEach(el => el.disabled = true);
+  window.scrollTo(0, S.keepScroll || 0); S.keepScroll = 0;
+}
+
+async function vHome() {
+  $('#bartitle').textContent = 'Bauabnahmen'; $('#savestate').textContent = '';
+  const vs = await dbAll('vorhaben'), ps = await dbAll('protokolle');
+  const card = v => {
+    const mine = ps.filter(p => p.vorhabenId === v.id).sort((a, b) => b.datum.localeCompare(a.datum));
+    const aktiv = mine.find(p => p.status !== 'abgeschlossen' && !p.uebung), last = mine.find(p => p.status === 'abgeschlossen');
+    return `<button class="card vh" data-act="openV" data-id="${esc(v.id)}">
+      <span class="t">${esc(v.titel)}</span>
+      <span class="muted small">${[v.vergabe ? 'Vergabe ' + v.vergabe : '', v.an ? 'Auftragnehmer: ' + v.an : ''].filter(Boolean).map(esc).join(' · ') || 'Vergabe und Auftragnehmer noch nicht eingetragen'}</span>
+      ${(v.fahrzeuge || []).length ? `<span class="small">${v.fahrzeuge.map(f => esc(f.kennzeichen || f.fin)).join(' · ')}</span>` : ''}
+      <span class="row small">${last ? `Zuletzt: ${esc(last.art)} am ${de(last.datum)}` : 'Noch keine Abnahme abgeschlossen'}${aktiv ? ` · <span class="chip bearbeitung">${esc(aktiv.art)} ${de(aktiv.datum)}</span>` : ''}</span>
+    </button>`;
+  };
+  const kunden = [...new Set(vs.map(v => v.kunde || 'Ohne Kunde'))].sort((a, b) => a.localeCompare(b, 'de'));
+  const groups = kunden.map(k => `<div class="kgrp"><div class="kunde-h">${esc(k)}</div>${vs.filter(v => (v.kunde || 'Ohne Kunde') === k).sort((a, b) => a.titel.localeCompare(b.titel, 'de')).map(card).join('')}</div>`).join('');
+  const ich = await meinName();
+  return `
+  <div class="row sp">
+    <h2>Beschaffungsvorhaben</h2>
+    <div class="row"><button class="primary" data-act="lb">Leistungsbeschreibung importieren</button><button data-act="import">Abnahmedaten importieren</button><button class="ghost" data-act="settings">Einstellungen</button></div>
+  </div>
+  ${ich ? '' : `<div class="card warnbox small">Unter „Einstellungen“ deinen Namen eintragen. Er wird bei jeder neuen Abnahme als Teilnehmer des Ingenieurbüros vorgeschlagen.</div>`}
+  ${groups || `<div class="card empty">Noch keine Vorhaben. Leistungsbeschreibung (Excel) aus iCloud importieren.</div>`}
+  <p class="muted small">Ablauf: Leistungsbeschreibung (.xlsx, am besten die ausgefüllte Fassung des bezuschlagten Bieters) importieren → vor Ort jede Position prüfen (auch offline) → Abnahmedaten exportieren und in den Kundenordner legen → Claude erstellt im Chat das Übergabe- und Prüfprotokoll. Folgeabnahmen mit den offenen Punkten legst du direkt in der Chronik an.</p>`;
+}
+
+async function vVorhaben() {
+  const v = await dbGet('vorhaben', S.vid); if (!v) { S.view = 'home'; return vHome(); }
+  $('#bartitle').textContent = v.titel; $('#savestate').textContent = '';
+  const ps = (await dbAll('protokolle')).filter(p => p.vorhabenId === v.id).sort((a, b) => a.datum.localeCompare(b.datum) || (a.uebung ? 1 : -1));
+  const items = ps.map(p => { const c = counts(p);
+    return `<li class="${p.status === 'abgeschlossen' ? 'done' : ''}"><span class="d">${de(p.datum)}</span><span class="rail"></span>
+    <div class="card"><button class="openp" data-act="openP" data-id="${esc(p.id)}">
+      <span class="row sp"><strong>${esc(p.art)}</strong>${statusChip(p)}</span>
+      ${p.ergebnis ? `<span class="small">${esc(p.ergebnis)}</span>` : ''}
+      <span class="counts">${countChips(p)}</span></button>
+      ${!p.uebung && (c.offen || c.mangel || c.none) ? `<div class="row noprint"><button class="sm" data-act="folge" data-id="${esc(p.id)}">Folgeabnahme mit ${c.offen + c.mangel + c.none} offenen bzw. nicht geprüften Punkten</button></div>` : ''}
+    </div></li>`; }).join('');
+  return `
+  <div class="row"><button class="ghost" data-act="home">‹ Alle Vorhaben</button></div>
+  <section class="card">
+    <div class="row sp"><h2>${esc(v.titel)}</h2><span class="chip kunde">${esc(v.kunde || 'Ohne Kunde')}</span></div>
+    <div class="grid2">
+      <label class="lbl">Kunde (Auftraggeber)<input data-vbind="kunde" value="${esc(v.kunde || '')}"></label>
+      <label class="lbl">Vergabe- bzw. Aktenzeichen<input data-vbind="vergabe" value="${esc(v.vergabe || '')}"></label>
+      <label class="lbl">Auftragnehmer<input data-vbind="an" value="${esc(v.an || '')}"></label>
+      <label class="lbl">Aufbauhersteller / Nachunternehmer<input data-vbind="nu" value="${esc(v.nu || '')}"></label>
+      <label class="lbl">Angebotenes Fabrikat / Typ<input data-vbind="fabrikat" value="${esc(v.fabrikat || '')}"></label>
+      <div class="small"><span class="muted">Leistungsbeschreibung</span><br>${esc(v.lbDatei || '–')}<br>${(v.lbKapitel || []).flatMap(k => k.positionen).length} Positionen${v.zusagen ? ` · ${v.zusagen} Bieterangaben` : ''}</div>
+    </div>
+    ${fzgEditor(v)}
+    <div class="row noprint"><button class="primary" data-act="neuP">Neue Abnahme anlegen</button></div>
+  </section>
+  <section class="card"><h3>Chronik</h3><ol class="chron">${items || '<li><span></span><span></span><span class="muted">Keine Abnahmen</span></li>'}</ol></section>
+  <div class="row noprint"><button class="danger" data-act="delV">Vorhaben auf diesem iPad löschen …</button></div>`;
+}
+function fzgEditor(v) {
+  return `<div class="grid2" style="grid-template-columns:1fr"><h3>Fahrzeuge</h3>
+    ${(v.fahrzeuge || []).map((f, i) => `<div class="fzg"><input data-fbind="kennzeichen" data-i="${i}" value="${esc(f.kennzeichen || '')}" placeholder="Kennzeichen / interne Nr."><input data-fbind="fin" data-i="${i}" value="${esc(f.fin || '')}" placeholder="FIN"><button class="danger" data-act="delFzg" data-i="${i}" aria-label="Fahrzeug entfernen">✕</button></div>`).join('')}
+    <div><button class="sm" data-act="addFzg">Fahrzeug hinzufügen</button></div></div>`;
+}
+
+/* ---------- Protokoll ---------- */
+async function vProt() {
+  const p = S.prot, v = await dbGet('vorhaben', p.vorhabenId);
+  $('#bartitle').textContent = `${p.art} · ${de(p.datum)}`; $('#savestate').textContent = '';
+  if (p.status === 'abgeschlossen') return vRead(p, v);
+  const tabs = [['ueber', 'Übersicht'], ['pruef', 'Prüfpunkte'], ['todo', `To-dos (${(p.todos || []).length})`], ['fotos', 'Fotos'], ['sign', 'Unterschriften'], ['ende', 'Abschluss']];
+  const c = counts(p), tot = allPos(p).length || 1;
+  const bar = ['io', 'offen', 'mangel', 'entfaellt'].map(k => `<span style="width:${c[k] / tot * 100}%;background:var(--${k === 'entfaellt' ? 'entf' : k})"></span>`).join('');
+  let body = '';
+  if (S.tab === 'ueber') body = tUeber(p, v);
+  if (S.tab === 'pruef') body = tPruef(p);
+  if (S.tab === 'todo') body = tTodo(p);
+  if (S.tab === 'fotos') body = await tFotos(p);
+  if (S.tab === 'sign') body = tSign(p);
+  if (S.tab === 'ende') body = tEnde(p, v);
+  return `
+  <div class="row sp noprint"><button class="ghost" data-act="openV" data-id="${esc(p.vorhabenId)}">‹ Chronik</button>${statusChip(p)}</div>
+  <section class="card">
+    <h2>${esc(p.art)} – ${esc(v ? v.titel : '')}</h2>
+    <div class="small muted">${esc(v ? v.kunde || '' : '')}${v && v.an ? ' · Auftragnehmer ' + esc(v.an) : ''}</div>
+    <div class="prog" aria-label="Fortschritt">${bar}</div>
+    <div class="counts" id="headcounts">${countChips(p)}</div>
+  </section>
+  ${locked(p) ? `<section class="card warnbox noprint"><div><strong>Unterschrieben – Inhalt gesperrt.</strong> Prüfpunkte, To-dos und Erklärungen sind nicht mehr änderbar. Wer etwas ändert, entsperrt und löscht damit alle Unterschriften.</div><div><button class="danger sm" data-act="unlock">${S.armed === 'unlock' ? 'Wirklich alle Unterschriften löschen?' : 'Entsperren (löscht alle Unterschriften)'}</button></div></section>` : ''}
+  <nav class="tabs noprint" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${S.tab === k}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</nav>
+  ${body}`;
+}
+
+function tUeber(p, v) {
+  return `
+  <section class="card">
+    <h3>Termin</h3>
+    <div class="grid2">
+      <label class="lbl">Art der Abnahme<input data-bind="art" list="artlist" value="${esc(p.art)}"></label>
+      <label class="lbl">Datum<input type="date" data-bind="datum" value="${esc(p.datum)}"></label>
+      <label class="lbl">Uhrzeit (Beginn–Ende)<input data-bind="zeit" value="${esc(p.zeit || '')}" placeholder="09:00–12:30"></label>
+      <label class="lbl">Datum der Ablieferung (Übergabe an den Auftraggeber)<input type="date" data-bind="ablieferung" value="${esc(p.ablieferung || '')}"></label>
+    </div>
+    <datalist id="artlist">${ARTEN.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <label class="lbl">Ort<input data-bind="ort" value="${esc(p.ort || '')}" placeholder="Werk des Aufbauherstellers, Betriebshof …"></label>
+  </section>
+  ${v ? `<section class="card">${fzgEditor(v)}<div class="small muted">Fahrzeuge gelten für das ganze Vorhaben. Fahrzeugbezogene Feststellungen in der Notiz der Position mit Kennzeichen oder FIN vermerken.</div></section>` : ''}
+  <section class="card">
+    <h3>Teilnehmer</h3>
+    ${(p.teilnehmer || []).map((t, i) => `<div class="tln">
+      <div><strong>${esc(t.name)}</strong><br><span class="small muted">${[t.rolle, t.funktion, t.firma].filter(Boolean).map(esc).join(' · ')}</span></div>
+      <div class="row"><label class="row small"><input type="checkbox" class="chk" data-act="anw" data-i="${i}" ${t.anwesend ? 'checked' : ''}> anwesend</label><button class="sm danger" data-act="delTln" data-i="${i}" aria-label="Teilnehmer entfernen">✕</button></div></div>`).join('') || '<div class="small muted">Noch keine Teilnehmer.</div>'}
+    <details ${(p.teilnehmer || []).length && !S.tlnOpen ? '' : 'open'}><summary class="small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Teilnehmer hinzufügen</summary>
+      <div class="grid2" style="margin-top:8px">
+        <input id="nt-name" placeholder="Name"><select id="nt-rolle">${ROLLEN.map(r => `<option>${r}</option>`).join('')}</select>
+        <input id="nt-fkt" placeholder="Funktion"><input id="nt-firma" placeholder="Firma / Behörde">
+        <button data-act="addTln">Hinzufügen</button>
+      </div></details>
+  </section>
+  <section class="card">
+    <h3>Allgemeine Notizen</h3>
+    <textarea data-bind="notiz" rows="5" placeholder="Absprachen, Besonderheiten, Witterung, vorgelegte Unterlagen …">${esc(p.notiz || '')}</textarea>
+  </section>`;
+}
+
+function fotoThumbs(ids, posId) {
+  return `<div class="thumbs">${(ids || []).map(id => `<img data-blob="${esc(id)}" data-act="foto" data-id="${esc(id)}" alt="Foto">`).join('')}
+    <button class="addfoto" data-act="cam" data-pos="${esc(posId || '')}" aria-label="Foto aufnehmen"><span style="font-size:22px">＋</span>Foto</button></div>`;
+}
+const FILTER = [['alle', 'Alle'], ['none', 'Ohne Ergebnis'], ['mussnone', 'MUSS ohne Ergebnis'], ['offen', 'Offen'], ['mangel', 'Mangel'], ['zusage', 'Mit Bieterangabe']];
+function posMatch(x) {
+  const f = S.filter, q = S.q.trim().toLowerCase();
+  const okF = f === 'alle' || (f === 'none' ? !x.status : f === 'mussnone' ? (x.art === 'MUSS' && !x.status) : f === 'zusage' ? !!x.zusage : x.status === f);
+  return okF && (!q || [x.pos, x.text, x.zusage, x.notiz, x.begr].join(' ').toLowerCase().includes(q));
+}
+function posCard(x, k) {
+  return `<article class="card pos${k.zusatz ? ' zusatz' : ''}" id="pos-${esc(x.id)}">
+    <div class="pos-h"><span class="n">${esc(x.pos)}</span><span class="tx">${esc(x.text)}</span>${artTag(x.art)}</div>
+    ${x.vorher ? `<div class="vorher">Stand vorher: ${esc(x.vorher)}</div>` : ''}
+    ${x.zusage ? `<div class="zus"><b>Angabe des Bieters:</b> ${esc(x.zusage)}</div>` : ''}
+    ${x.begr || x.nachweis || x.wertung ? `<details class="mehr"><summary>Begründung · Nachweis · Wertung</summary><div>
+      ${x.begr ? `<span><span class="muted">Begründung:</span> ${esc(x.begr)}</span>` : ''}${x.nachweis ? `<span><span class="muted">Nachweis:</span> ${esc(x.nachweis)}</span>` : ''}${x.wertung ? `<span><span class="muted">Wertung:</span> ${esc(x.wertung)}</span>` : ''}</div></details>` : ''}
+    <div class="seg" role="group" aria-label="Ergebnis">${['io', 'offen', 'mangel', 'entfaellt'].map(s => `<button class="${s}" aria-pressed="${x.status === s}" data-act="stat" data-pos="${esc(x.id)}" data-s="${s}">${statLabel(s, x.art)}</button>`).join('')}</div>
+    <div class="more">
+      <textarea data-pbind="notiz" data-pos="${esc(x.id)}" rows="2" placeholder="Feststellung / Notiz">${esc(x.notiz || '')}</textarea>
+      <input data-pbind="messwert" data-pos="${esc(x.id)}" value="${esc(x.messwert || '')}" placeholder="Ist-Wert (z. B. 78,4 dB(A))">
+      <select data-pbind="pruefart" data-pos="${esc(x.id)}" aria-label="Prüfart">${PRUEFART.map(a => `<option value="${a}" ${(x.pruefart || '') === a ? 'selected' : ''}>${a || 'Prüfart …'}</option>`).join('')}</select>
+    </div>
+    ${fotoThumbs(x.fotos, x.id)}
+  </article>`;
+}
+function tPruefList(p) {
+  const ks = (p.kapitel || []).map((k, ki) => ({ k, ki })).filter(({ ki }) => S.kap === 'alle' || String(ki) === S.kap);
+  const html = ks.map(({ k, ki }) => {
+    const ps = k.positionen.filter(posMatch); if (!ps.length) return '';
+    const rest = k.positionen.filter(x => !x.status).length;
+    return `<div class="kap"><span class="kt">${esc(k.titel)}</span>${rest ? `<span class="row noprint">
+      <button class="sm" data-act="bulk" data-k="${ki}" data-s="io">${S.armed === ki + 'io' ? `${rest} wirklich „i. O. per Sichtprüfung“?` : `Rest i. O. – Sichtprüfung (${rest})`}</button>
+      <button class="sm" data-act="bulk" data-k="${ki}" data-s="entfaellt">${S.armed === ki + 'entfaellt' ? `${rest} wirklich „entfällt“?` : 'Rest entfällt'}</button></span>` : ''}</div>
+      ${k.hinweis ? `<div class="khint">${esc(k.hinweis)}</div>` : ''}` + ps.map(x => posCard(x, k)).join('');
+  }).join('');
+  return html || '<div class="card empty">Keine Prüfpunkte für diese Auswahl.</div>';
+}
+function tPruef(p) {
+  return `<div class="tools noprint">
+    <div class="row"><input type="search" id="q" value="${esc(S.q)}" placeholder="Suche: Position, Stichwort, Bieterangabe …" aria-label="Suche">
+      <select id="kapsel" aria-label="Kapitel"><option value="alle">Alle Kapitel</option>${(p.kapitel || []).map((k, i) => `<option value="${i}" ${S.kap === String(i) ? 'selected' : ''}>${esc(k.titel)}</option>`).join('')}</select></div>
+    <div class="fl">${FILTER.map(([k, l]) => `<button class="sm" aria-pressed="${S.filter === k}" data-act="filter" data-f="${k}">${l}</button>`).join('')}</div>
+  </div>
+  <div id="plist" style="display:grid;gap:12px">${tPruefList(p)}</div>`;
+}
+
+function tTodo(p) {
+  const list = (p.todos || []).map((t, i) => `<div class="card todo">
+    <span class="z">${esc(t.nr)}</span>
+    <div class="f">
+      <textarea id="t-${i}" data-tbind="text" data-i="${i}" rows="2" placeholder="Was ist zu tun? (mit Pos.-Nr.)">${esc(t.text)}</textarea>
+      <input data-tbind="wer" data-i="${i}" value="${esc(t.wer || '')}" placeholder="Zuständig">
+      <input type="date" data-tbind="frist" data-i="${i}" value="${esc(t.frist || '')}" aria-label="Frist">
+      <input type="checkbox" class="chk" data-act="todoDone" data-i="${i}" ${t.erledigt ? 'checked' : ''} aria-label="erledigt">
+    </div></div>`).join('');
+  return `${list || '<div class="card empty">Noch keine To-dos. Sie werden als Z1, Z2 … nummeriert und ins Protokoll übernommen.</div>'}
+  <div class="row"><button class="primary" data-act="addTodo">To-do hinzufügen</button></div>`;
+}
+
+async function tFotos(p) {
+  const posWith = allPos(p).filter(x => (x.fotos || []).length);
+  return `<section class="card"><h3>Allgemeine Fotos</h3>${fotoThumbs(p.fotos, '')}<div><button class="sm" data-act="mediathek">Aus der Mediathek wählen</button></div></section>
+  ${posWith.map(x => `<section class="card"><h3>Pos. ${esc(x.pos)}</h3><div class="small">${esc(x.text)}</div>${fotoThumbs(x.fotos, x.id)}</section>`).join('')}
+  <p class="muted small">Fotos werden verkleinert (max. 1600 px) auf dem iPad gespeichert und mit den Abnahmedaten exportiert. Im Vollbild lässt sich eine Bildbeschreibung eintragen.</p>`;
+}
+
+function tSign(p) {
+  const anw = (p.teilnehmer || []).filter(t => t.anwesend);
+  if (!anw.length) return `<div class="card empty">Unter „Übersicht“ zuerst die anwesenden Teilnehmer markieren.</div>`;
+  const ortDef = (p.ort || '').match(/\d{5}\s+([^,]+)/)?.[1] || '';
+  return anw.map(t => { const i = p.teilnehmer.indexOf(t); const s = (p.unterschriften || []).find(u => u.name === t.name);
+    return `<section class="card">
+      <div><strong>${esc(t.name)}</strong><br><span class="small muted">${[t.rolle, t.funktion, t.firma].filter(Boolean).map(esc).join(' · ')}</span></div>
+      ${s ? `<div class="sigimg"><img src="${s.bild}" alt="Unterschrift ${esc(t.name)}"></div>
+        <div class="row small">${esc(s.ort)}, ${de(s.datum)}</div>
+        <div class="row"><button class="danger" data-act="sigRedo" data-name="${esc(t.name)}">Unterschrift ersetzen</button></div>`
+      : `<div class="grid2"><label class="lbl">Ort<input id="so-${i}" value="${esc(ortDef)}"></label><label class="lbl">Datum<input type="date" id="sd-${i}" value="${today()}"></label></div>
+        <div class="pad" data-pad="${i}"><canvas></canvas><div class="base"></div><div class="hint">Mit Pencil oder Finger unterschreiben</div></div>
+        <div class="row"><button data-act="padClear" data-i="${i}">Löschen</button><button class="primary" data-act="padSave" data-i="${i}">Unterschrift übernehmen</button></div>`}
+    </section>`; }).join('') + `<p class="muted small">Die Unterschrift bestätigt die Teilnahme an der Prüfung und die Kenntnisnahme der Feststellungen. Ob und mit welchen Vorbehalten abgenommen wird, ergibt sich allein aus der Erklärung des Auftraggebers (Reiter „Abschluss“). Die Unterschrift des Auftragnehmers ist kein Anerkenntnis von Mängeln.</p>`;
+}
+
+function tEnde(p, v) {
+  const c = counts(p), anw = (p.teilnehmer || []).filter(t => t.anwesend), sig = p.unterschriften || [];
+  const fehlt = anw.filter(t => !sig.find(u => u.name === t.name));
+  const warn = [];
+  if (c.mussNone) warn.push(`${c.mussNone} MUSS-Positionen ohne Ergebnis`);
+  if (c.none - c.mussNone > 0) warn.push(`${c.none - c.mussNone} weitere Positionen ohne Ergebnis`);
+  if (!p.erklaerung) warn.push('Erklärung des Auftraggebers noch nicht eingetragen');
+  if (!p.vstrafe) warn.push('Vorbehalt der Vertragsstrafe nicht geklärt');
+  if (!p.ablieferung) warn.push('Datum der Ablieferung fehlt (Übersicht)');
+  if (c.mussMangel) warn.push(`${c.mussMangel} MUSS-Positionen mit Mangel – vertragliche Anforderung nicht erfüllt`);
+  if (fehlt.length) warn.push(`Unterschrift fehlt: ${fehlt.map(t => t.name).join(', ')}`);
+  if (v && !(v.fahrzeuge || []).length) warn.push('Keine Fahrzeuge (Kennzeichen/FIN) eingetragen');
+  return `<section class="card">
+    <h3>Stand der Erfassung</h3>
+    <div class="counts">${countChips(p)}</div>
+    <div class="small">To-dos: ${(p.todos || []).length} · Fotos: ${(p.fotos || []).length + allPos(p).reduce((a, x) => a + (x.fotos || []).length, 0)} · Unterschriften: ${sig.length} von ${anw.length}</div>
+    ${warn.length ? `<div class="small" style="color:var(--offen)">${warn.map(esc).join('<br>')}</div>` : '<div class="small" style="color:var(--io)">Alles erfasst.</div>'}
+  </section>
+  <section class="card">
+    <h3>Zusammenfassung der Prüfung (Ingenieurbüro)</h3>
+    <textarea data-bind="ergebnisNotiz" rows="3" placeholder="Sachliche Zusammenfassung der Feststellungen, ohne Abnahmeerklärung">${esc(p.ergebnisNotiz || '')}</textarea>
+  </section>
+  <section class="card">
+    <h3>Erklärung des Auftraggebers</h3>
+    <label class="lbl">Erklärung<select data-bind="erklaerung">${ERKL.map(e => `<option value="${e}" ${(p.erklaerung || '') === e ? 'selected' : ''}>${e || 'noch offen …'}</option>`).join('')}</select></label>
+    <label class="lbl">Vorbehalt wegen Mängeln<textarea data-bind="vorbehalte" rows="3" placeholder="z. B. Vorbehalt wegen der Mängel Pos. 6.07 und 11.02">${esc(p.vorbehalte || '')}</textarea></label>
+    <label class="lbl">Vorbehalt der Vertragsstrafe (bei der Annahme zu erklären)<select data-bind="vstrafe">${VSTRAFE.map(e => `<option value="${e}" ${(p.vstrafe || '') === e ? 'selected' : ''}>${e || 'noch offen …'}</option>`).join('')}</select></label>
+    <div class="small muted">Beide Erklärungen gibt der Auftraggeber oder sein Bevollmächtigter ab, nie das Ingenieurbüro. Das Protokoll ersetzt keine Mängelanzeige des Auftraggebers.</div>
+  </section>
+  <section class="card">
+    <h3>Anmerkungen des Auftragnehmers</h3>
+    <textarea data-bind="anmerkungAN" rows="3" placeholder="Stellungnahme oder Gegendarstellung des Auftragnehmers">${esc(p.anmerkungAN || '')}</textarea>
+  </section>
+  <section class="card">
+    <h3>Abnahmedaten exportieren</h3>
+    <p class="small">Das Protokoll wird im Chat erstellt, nicht hier. Exportiere die Datei (mit allen Fotos und Unterschriften) und lege sie in den Ordner des Kunden. Claude erstellt daraus das Übergabe- und Prüfprotokoll im Design des Ingenieurbüros.</p>
+    <p class="small muted">Auf dem iPad: Exportieren → „In Dateien sichern“ → Kundenordner in iCloud Drive. Offline wird die Datei hochgeladen, sobald wieder Netz da ist.</p>
+    <div class="row"><button class="primary" data-act="export" data-id="${esc(p.id)}">Abnahmedaten exportieren</button></div>
+  </section>`;
+}
+
+function vRead(p, v) {
+  const sigs = p.unterschriften || [];
+  const rows = (p.kapitel || []).map(k => `<tr><td colspan="4" style="background:var(--soft);font-weight:700">${esc(k.titel)}</td></tr>` + k.positionen.map(x => `<tr>
+    <td class="n">${esc(x.pos)}<br>${artTag(x.art)}</td><td>${esc(x.text)}${x.zusage ? `<br><span class="small muted">Bieter: ${esc(x.zusage)}</span>` : ''}</td>
+    <td>${x.status ? `<span class="chip s-${x.status}">${statLabel(x.status, x.art)}</span>` : ''}</td><td>${esc(x.notiz || '')}${x.messwert ? `<br><strong>${esc(x.messwert)}</strong>` : ''}</td></tr>`).join('')).join('');
+  return `
+  <div class="row sp noprint"><button class="ghost" data-act="openV" data-id="${esc(p.vorhabenId)}">‹ Chronik</button>
+    <div class="row"><button data-act="export" data-id="${esc(p.id)}">Exportieren</button><button data-act="print">Drucken / PDF</button></div></div>
+  <section class="card">
+    <div class="row sp"><h2>${esc(p.art)}</h2>${statusChip(p)}</div>
+    <div class="grid2 small">
+      <div><span class="muted">Datum</span><br>${de(p.datum)}${p.zeit ? ', ' + esc(p.zeit) + ' Uhr' : ''}</div>
+      <div><span class="muted">Ort</span><br>${esc(p.ort || '')}</div>
+      <div><span class="muted">Vorhaben</span><br>${esc(v ? v.titel : '')}<br>${esc(v ? v.kunde || '' : '')}</div>
+      ${p.pdf ? `<div><span class="muted">Protokoll im Ordner</span><br>${esc(p.pdf)}</div>` : ''}
+    </div>
+    ${p.ergebnis ? `<div><h3>Ergebnis</h3><p style="margin:.3em 0 0">${esc(p.ergebnis)}</p></div>` : ''}
+  </section>
+  <section class="card"><h3>Teilnehmer</h3><div class="small">${(p.teilnehmer || []).filter(t => t.anwesend !== false).map(t => `${esc(t.name)} – ${[t.rolle, t.funktion, t.firma].filter(Boolean).map(esc).join(', ')}`).join('<br>')}</div></section>
+  ${rows ? `<section class="card"><h3>Prüfergebnisse</h3><div class="tbl"><table><thead><tr><th>Pos.</th><th>Anforderung</th><th>Ergebnis</th><th>Bemerkung</th></tr></thead><tbody>${rows}</tbody></table></div></section>` : ''}
+  ${(p.todos || []).length ? `<section class="card"><h3>To-dos</h3>${p.todos.map(t => `<div class="small"><strong>${esc(t.nr)}</strong> ${esc(t.text)}${t.wer ? ' · ' + esc(t.wer) : ''}${t.frist ? ' · bis ' + de(t.frist) : ''}${t.erledigt ? ' · erledigt' : ''}</div>`).join('')}</section>` : ''}
+  ${sigs.length ? `<section class="card"><h3>Unterschriften</h3><div class="grid2">${sigs.map(s => `<div><div class="sigimg"><img src="${s.bild}" alt=""></div><div class="small"><strong>${esc(s.name)}</strong> · ${esc(s.ort)}, ${de(s.datum)}</div></div>`).join('')}</div></section>` : ''}`;
+}
+
+/* ================================================================ Nach dem Rendern */
+async function relist() { await hydrate(); if (locked(S.prot)) document.querySelectorAll('#plist [data-pbind],#plist [data-act=stat],#plist [data-act=bulk],#plist [data-act=cam]').forEach(el => el.disabled = true); }
+const urls = new Map();
+async function hydrate() {
+  for (const img of document.querySelectorAll('img[data-blob]')) {
+    const id = img.dataset.blob;
+    if (!urls.has(id)) { const b = await dbGet('blobs', id); if (b) urls.set(id, URL.createObjectURL(b.blob)); }
+    if (urls.has(id)) img.src = urls.get(id); else img.remove();
+  }
+  document.querySelectorAll('.pad').forEach(initPad);
+}
+
+/* ================================================================ Unterschriftenfeld */
+const pads = new Map();
+function initPad(el) {
+  const cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  const r = el.getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.scale(dpr, dpr);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0A2B4D';
+  const state = { last: null, box: [1e9, 1e9, -1, -1] }; pads.set(el.dataset.pad, { cv, ctx, state, dpr });
+  const pt = e => { const b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top, w: e.pointerType === 'pen' ? 0.8 + (e.pressure || 0.5) * 3 : 2.4 }; };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); state.last = pt(e); });
+  cv.addEventListener('pointermove', e => { if (!state.last) return; e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of evs) { const q = pt(ev); ctx.lineWidth = q.w; ctx.beginPath(); ctx.moveTo(state.last.x, state.last.y); ctx.lineTo(q.x, q.y); ctx.stroke(); state.last = q;
+      const bx = state.box; bx[0] = Math.min(bx[0], q.x); bx[1] = Math.min(bx[1], q.y); bx[2] = Math.max(bx[2], q.x); bx[3] = Math.max(bx[3], q.y); } });
+  const end = () => { state.last = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+}
+function padPng(k) {
+  const { cv, state, dpr } = pads.get(k); const [x0, y0, x1, y1] = state.box; if (x1 < 0) return null;
+  const m = 10, sx = Math.max(0, (x0 - m) * dpr), sy = Math.max(0, (y0 - m) * dpr), sw = Math.min(cv.width - sx, (x1 - x0 + 2 * m) * dpr), sh = Math.min(cv.height - sy, (y1 - y0 + 2 * m) * dpr);
+  const o = document.createElement('canvas'); o.width = sw; o.height = sh; o.getContext('2d').drawImage(cv, sx, sy, sw, sh, 0, 0, sw, sh);
+  return o.toDataURL('image/png');
+}
+
+/* ================================================================ Fotos */
+let camTarget = null;
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((a, b) => { const i = new Image(); i.onload = () => a(i); i.onerror = b; i.src = url; });
+    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(a => c.toBlob(a, 'image/jpeg', 0.82));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addPhotos(files) {
+  const p = S.prot; if (!p) return;
+  for (const f of files) {
+    const blob = await shrink(f); const id = uid();
+    await dbPut('blobs', { id, blob, protokollId: p.id, positionId: camTarget || null, name: f.name || 'foto.jpg', erstellt: new Date().toISOString() });
+    if (camTarget) { const x = allPos(p).find(x => x.id === camTarget); (x.fotos = x.fotos || []).push(id); } else (p.fotos = p.fotos || []).push(id);
+  }
+  touch(); S.keepScroll = window.scrollY; await render(); toast(files.length > 1 ? `${files.length} Fotos gespeichert` : 'Foto gespeichert');
+}
+async function showFoto(id) {
+  const b = await dbGet('blobs', id); if (!b) return;
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<img src="${urls.get(id) || URL.createObjectURL(b.blob)}" alt="Foto"><div class="row"><input id="fb" value="${esc(b.beschreibung || '')}" placeholder="Bildbeschreibung" style="max-width:420px"><button data-x="save">Schließen</button><button class="danger" data-x="del">Foto löschen</button></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', async e => {
+    const x = e.target.dataset.x; if (!x && e.target !== ov) return;
+    if (x === 'del' && locked(S.prot)) { toast('Unterschrieben – zum Ändern erst entsperren.'); return; }
+    if (x === 'del') { const p = S.prot; allPos(p).forEach(q => q.fotos = (q.fotos || []).filter(f => f !== id)); p.fotos = (p.fotos || []).filter(f => f !== id); await dbDel('blobs', id); touch(); }
+    else { b.beschreibung = ov.querySelector('#fb').value; await dbPut('blobs', b); }
+    ov.remove(); S.keepScroll = window.scrollY; render();
+  });
+}
+
+/* ================================================================ Dialoge */
+function dialog(html, onClick) {
+  const d = document.createElement('div'); d.className = 'dlg'; d.innerHTML = `<div class="card">${html}</div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', async e => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'close') return d.remove(); await onClick(x.dataset.x, d, x); });
+  return d;
+}
+function teilnehmerIch(ich) { return ich ? [{ name: ich.name, funktion: ich.funktion || '', firma: ich.firma || 'Ingenieurbüro für Flottenmanagement Scheller', rolle: 'Ingenieurbüro', anwesend: true }] : []; }
+function neuesProtokoll(v, kapitel, o, teilnehmer) {
+  return { id: uid(), vorhabenId: v.id, art: o.art, datum: o.datum, zeit: '', ort: o.ort || '', status: 'vorbereitet', uebung: false,
+    teilnehmer, kapitel, todos: [], fotos: [], unterschriften: [], notiz: '', ergebnisNotiz: '', angelegt: new Date().toISOString() };
+}
+
+/* LB-Import: Excel lesen, Vorschau, Kapitel wählen, Vorhaben anlegen oder ergänzen */
+async function lbDialog(file) {
+  let r; try { r = await LB.parse(await file.arrayBuffer(), file.name); } catch (e) { return toast('Import fehlgeschlagen: ' + e.message); }
+  const vs = await dbAll('vorhaben'); const ich = await meinName();
+  const same = vs.find(v => v.lbDatei === file.name) || vs.find(v => v.titel === r.meta.titel && (v.kunde || '') === r.meta.kunde);
+  const zus = LB.ergaenzen(r.kapitel, { standard: true, uebergabe: false });
+  const nPos = r.kapitel.reduce((a, k) => a + k.positionen.length, 0);
+  const nOpt = r.kapitel.flatMap(k => k.positionen).filter(x => x.art === 'OPTION').length;
+  const nOffen = r.kapitel.flatMap(k => k.positionen).filter(x => /\[offen|\[zu bestätigen/i.test(x.text)).length;
+  const label = { stand: 'Standgeräusch', vorbei: 'Vorbeifahrgeräusch', led: 'LED-Beleuchtung', design: 'Design des Auftraggebers', din: 'Warnmarkierung DIN 30710', kenn: 'Kennleuchten' };
+  dialog(`<h2>Leistungsbeschreibung importieren</h2>
+    <div class="small muted">${esc(file.name)} · Blatt „${esc(r.blatt)}“ · ${r.kapitel.length} Kapitel · ${nPos} Positionen${nOpt ? ` · davon ${nOpt} OPTION` : ''} · ${r.zusagen ? `${r.zusagen} Positionen mit Bieterangabe` : 'keine Bieterangaben (unausgefüllte Fassung)'}</div>
+    ${nOffen ? `<div class="card warnbox small"><strong>${nOffen} Positionen enthalten noch Platzhalter „[offen …]“.</strong> Abgenommen wird gegen die Vertragsfassung. Bitte prüfen, ob dies die bezuschlagte Fassung ist.</div>` : ''}
+    ${r.zusagen ? '' : `<div class="card warnbox small">Für die Abnahme ist die vom bezuschlagten Bieter ausgefüllte Fassung besser: Dann steht bei jeder Position, was zugesagt wurde.</div>`}
+    <div class="grid2">
+      <label class="lbl">Kunde<input id="i-kunde" value="${esc(r.meta.kunde)}"></label>
+      <label class="lbl">Vorhaben<input id="i-titel" value="${esc(r.meta.titel)}"></label>
+      <label class="lbl">Vergabe- bzw. Aktenzeichen<input id="i-vergabe" value="${esc(r.meta.vergabe)}"></label>
+      <label class="lbl">Auftragnehmer<input id="i-an" value="${esc(same ? same.an || '' : '')}" placeholder="bezuschlagter Bieter"></label>
+      <label class="lbl">Art der Abnahme<input id="i-art" list="artlist2" value="Bauabnahme"></label>
+      <label class="lbl">Datum<input type="date" id="i-datum" value="${today()}"></label>
+    </div>
+    <datalist id="artlist2">${ARTEN.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <label class="lbl">Ort<input id="i-ort" placeholder="Werk, Betriebshof …"></label>
+    ${same ? `<label class="cb"><input type="checkbox" id="i-same" checked> Zum vorhandenen Vorhaben „${esc(same.titel)}“ (${esc(same.kunde || 'ohne Kunde')}) hinzufügen</label>` : ''}
+    <h3>Kapitel für diese Abnahme</h3>
+    <div class="kapl">${r.kapitel.map((k, i) => `<label class="cb small"><input type="checkbox" class="i-kap" value="${i}" ${i === 0 && /allgemein|gegenstand/i.test(k.titel) ? '' : 'checked'}> ${esc(k.titel)} <span class="muted">(${k.positionen.length})</span></label>`).join('')}</div>
+    ${nOpt ? `<label class="cb"><input type="checkbox" id="i-opt" checked> OPTION-Positionen zunächst auf „entfällt – nicht beauftragt“ setzen (beauftragte Optionen vor Ort umstellen)</label>` : ''}
+    <label class="cb"><input type="checkbox" id="i-std" ${zus.fehlt.length ? 'checked' : 'disabled'}> ${zus.fehlt.length ? `Ergänzende Prüfpunkte anhängen, die in der LB nicht gefunden wurden: ${zus.fehlt.map(k => label[k]).join(', ')}` : 'Alle sechs Standardpunkte des Ingenieurbüros sind in der LB enthalten.'}</label>
+    <label class="cb"><input type="checkbox" id="i-ueb" checked> Kapitel „Übergabe und Unterlagen“ anhängen (FIN-Abgleich, Papiere, Verwiegung, Probefahrt, Einweisung)</label>
+    ${ich ? `<div class="small muted">Teilnehmer vorbelegt: ${esc(ich.name)} (Ingenieurbüro)</div>` : ''}
+    <div class="row"><button class="primary" data-x="ok">Abnahme anlegen</button><button data-x="close">Abbrechen</button></div>`,
+  async (x, d) => {
+    if (x !== 'ok') return;
+    const g = id => d.querySelector(id), sel = [...d.querySelectorAll('.i-kap:checked')].map(c => +c.value);
+    if (!sel.length) return toast('Mindestens ein Kapitel wählen.');
+    const titel = g('#i-titel').value.trim() || r.meta.titel || file.name;
+    const optAus = g('#i-opt') && g('#i-opt').checked;
+    let kap = r.kapitel.filter((_, i) => sel.includes(i)).map(k => ({ ...k, positionen: k.positionen.map(p => optAus && p.art === 'OPTION' ? { ...p, status: 'entfaellt', notiz: 'nicht beauftragt' } : p) })).filter(k => k.positionen.length);
+    kap = LB.ergaenzen(kap, { standard: g('#i-std').checked, uebergabe: g('#i-ueb').checked }).kapitel;
+    let v = g('#i-same') && g('#i-same').checked ? same : null;
+    if (!v) v = { id: uid(), fahrzeuge: [] };
+    Object.assign(v, { kunde: g('#i-kunde').value.trim(), titel, vergabe: g('#i-vergabe').value.trim(), an: g('#i-an').value.trim(),
+      lbDatei: file.name, lbKapitel: r.kapitel, zusagen: r.zusagen, importiert: new Date().toISOString() });
+    await dbPut('vorhaben', v);
+    const p = neuesProtokoll(v, kap, { art: g('#i-art').value.trim() || 'Bauabnahme', datum: g('#i-datum').value || today(), ort: g('#i-ort').value.trim() }, teilnehmerIch(ich));
+    await dbPut('protokolle', p);
+    d.remove(); toast(`Abnahme angelegt: ${allPos(p).length} Prüfpunkte`);
+    S.prot = p; S.view = 'prot'; S.tab = 'ueber'; S.filter = 'alle'; S.kap = 'alle'; S.q = ''; render();
+  });
+}
+async function neuPDialog(v) {
+  const ich = await meinName();
+  const ps = (await dbAll('protokolle')).filter(p => p.vorhabenId === v.id && !p.uebung).sort((a, b) => b.datum.localeCompare(a.datum));
+  if (!(v.lbKapitel || []).length && !ps.length) return toast('Für dieses Vorhaben liegt keine Leistungsbeschreibung vor. Bitte LB importieren.');
+  dialog(`<h2>Neue Abnahme</h2>
+    <div class="grid2"><label class="lbl">Art der Abnahme<input id="n-art" list="artlist3" value="${ps.length ? 'Endabnahme' : 'Bauabnahme'}"></label>
+    <label class="lbl">Datum<input type="date" id="n-datum" value="${today()}"></label></div>
+    <datalist id="artlist3">${ARTEN.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <label class="lbl">Ort<input id="n-ort" value="${esc(ps[0] ? ps[0].ort || '' : '')}"></label>
+    <label class="cb"><input type="checkbox" id="n-std" checked> Ergänzende Prüfpunkte anhängen, soweit sie in der LB fehlen</label>
+    <label class="cb"><input type="checkbox" id="n-ueb" checked> Kapitel „Übergabe und Unterlagen“ anhängen</label>
+    <div class="small muted">Umfang: alle ${(v.lbKapitel || []).flatMap(k => k.positionen).length} Positionen der Leistungsbeschreibung, ohne Ergebnisse. Für eine Abnahme nur der offenen Punkte die Schaltfläche „Folgeabnahme“ in der Chronik nutzen.</div>
+    <div class="row"><button class="primary" data-x="ok">Anlegen</button><button data-x="close">Abbrechen</button></div>`,
+  async (x, d) => {
+    const g = id => d.querySelector(id);
+    const kap = LB.ergaenzen((v.lbKapitel || []).map(k => ({ ...k, positionen: k.positionen.map(blank) })), { standard: g('#n-std').checked, uebergabe: g('#n-ueb').checked }).kapitel;
+    const tn = ps[0] ? ps[0].teilnehmer.map(t => ({ ...t, anwesend: false })) : teilnehmerIch(ich);
+    const p = neuesProtokoll(v, kap, { art: g('#n-art').value.trim() || 'Abnahme', datum: g('#n-datum').value || today(), ort: g('#n-ort').value.trim() }, tn);
+    await dbPut('protokolle', p); d.remove(); S.prot = p; S.view = 'prot'; S.tab = 'ueber'; S.filter = 'alle'; S.kap = 'alle'; S.q = ''; render();
+  });
+}
+async function folge(pid) {
+  await flush();
+  const alt = await dbGet('protokolle', pid);
+  const kap = (alt.kapitel || []).map(k => ({ titel: k.titel, zusatz: k.zusatz, hinweis: k.hinweis,
+    positionen: k.positionen.filter(x => x.status !== 'io' && x.status !== 'entfaellt').map(x => ({ ...blank(x), vorher: `${x.status ? statLabel(x.status, x.art) : 'nicht geprüft'} am ${de(alt.datum)}${x.notiz ? ': ' + x.notiz : ''}${x.messwert ? ' (' + x.messwert + ')' : ''}` })) })).filter(k => k.positionen.length);
+  const v = await dbGet('vorhaben', alt.vorhabenId);
+  const p = neuesProtokoll(v, kap, { art: 'Nachabnahme (Mängelbeseitigung)', datum: today(), ort: alt.ort }, (alt.teilnehmer || []).map(t => ({ ...t, anwesend: false })));
+  p.vorgaenger = alt.id; p.todos = (alt.todos || []).filter(t => !t.erledigt).map(t => ({ ...t }));
+  await dbPut('protokolle', p); S.prot = p; S.view = 'prot'; S.tab = 'ueber'; S.filter = 'alle'; S.kap = 'alle'; S.q = '';
+  toast(`Folgeabnahme mit ${allPos(p).length} Punkten angelegt`); render();
+}
+
+/* ================================================================ Import / Export */
+const blobToDataUrl = b => new Promise(a => { const r = new FileReader(); r.onload = () => a(r.result); r.readAsDataURL(b); });
+const dataUrlToBlob = async u => (await fetch(u)).blob();
+async function importPackage(obj, quiet) {
+  if (!obj || obj.format !== FORMAT) throw new Error('Keine Abnahmedatei des Ingenieurbüros (format „ifs-abnahme“ fehlt).');
+  let nv = 0, np = 0; const skip = [];
+  for (const v of obj.vorhaben || []) { const cur = await dbGet('vorhaben', v.id); if (cur && (cur.geaendert || '') > (v.geaendert || '')) continue; await dbPut('vorhaben', { ...(cur || {}), ...v, lbKapitel: v.lbKapitel || (cur && cur.lbKapitel) || [] }); nv++; }
+  for (const f of obj.fotoDaten || []) { if (!(await dbGet('blobs', f.id))) await dbPut('blobs', { id: f.id, blob: await dataUrlToBlob(f.dataUrl), protokollId: f.protokollId, positionId: f.positionId, beschreibung: f.beschreibung || '', name: f.name }); }
+  for (const p of obj.protokolle || []) {
+    const cur = await dbGet('protokolle', p.id);
+    if (cur && p.status !== 'abgeschlossen' && (cur.geaendert || '') > (p.geaendert || '')) { skip.push(p.art + ' ' + de(p.datum) + ' (iPad-Stand neuer)'); continue; }
+    if (cur && p.status !== 'abgeschlossen' && cur.status === 'abgeschlossen') { skip.push(p.art + ' ' + de(p.datum) + ' (bereits abgeschlossen)'); continue; }
+    await dbPut('protokolle', p); np++;
+  }
+  if (!quiet) toast(`Importiert: ${nv} Vorhaben, ${np} Abnahmen` + (skip.length ? `. Nicht überschrieben: ${skip.join(', ')}` : ''));
+}
+async function buildExport(pid) {
+  const p = await dbGet('protokolle', pid), v = await dbGet('vorhaben', p.vorhabenId);
+  const ids = [...(p.fotos || []), ...allPos(p).flatMap(x => x.fotos || [])];
+  const fotoDaten = [];
+  for (const id of ids) { const b = await dbGet('blobs', id); if (b) fotoDaten.push({ id, protokollId: p.id, positionId: b.positionId, beschreibung: b.beschreibung || '', name: b.name, dataUrl: await blobToDataUrl(b.blob) }); }
+  return { obj: { format: FORMAT, version: 1, exportiert: new Date().toISOString(), vorhaben: [v], protokolle: [p], fotoDaten }, p, v };
+}
+async function saveFile(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return 'geteilt'; } catch (e) { if (e.name === 'AbortError') return 'abgebrochen'; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  return 'heruntergeladen';
+}
+async function doExport(pid) {
+  await flush();
+  const { obj, p, v } = await buildExport(pid);
+  const name = `${p.datum} - IFS - ${v && v.kunde ? v.kunde : 'ohne Kunde'} - Abnahmedaten - ${p.art} ${v ? v.titel : ''}`.replace(/[\\/:*?"<>|×]/g, 'x').replace(/\s+/g, ' ').trim() + '.json';
+  const r = await saveFile(new Blob([JSON.stringify(obj)], { type: 'application/json' }), name);
+  if (r !== 'abgebrochen' && p.status !== 'abgeschlossen' && !p.uebung) { p.status = 'erfasst'; S.prot = p; await dbPut('protokolle', p); }
+  toast(r === 'abgebrochen' ? 'Export abgebrochen' : `Export ${r}: ${name}`); S.keepScroll = window.scrollY; render();
+}
+
+/* ================================================================ Ereignisse */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, p = S.prot;
+  if (a !== 'bulk' && a !== 'unlock') S.armed = null;
+  if (locked(p) && ['stat', 'bulk', 'cam', 'mediathek', 'addTodo', 'addTln', 'delTln', 'addFzg', 'delFzg'].includes(a)) return toast('Unterschrieben – zum Ändern erst entsperren.');
+  if (a === 'unlock') { if (S.armed !== 'unlock') { S.armed = 'unlock'; return render(); } S.armed = null; p.unterschriften = []; touch(); toast('Entsperrt. Alle Unterschriften wurden gelöscht.'); return render(); }
+  if (a === 'home') { await flush(); S.view = 'home'; S.prot = null; return render(); }
+  if (a === 'openV') { await flush(); S.view = 'vorhaben'; S.vid = b.dataset.id; S.prot = null; return render(); }
+  if (a === 'openP') { S.prot = await dbGet('protokolle', b.dataset.id); S.view = 'prot'; S.tab = 'pruef'; S.filter = 'alle'; S.kap = 'alle'; S.q = ''; return render(); }
+  if (a === 'tab') { S.tab = b.dataset.tab; return render(); }
+  if (a === 'filter') { S.filter = b.dataset.f; document.querySelectorAll('.fl button').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.f === S.filter))); $('#plist').innerHTML = tPruefList(p); return relist(); }
+  if (a === 'stat') { const x = allPos(p).find(x => x.id === b.dataset.pos); x.status = x.status === b.dataset.s ? null : b.dataset.s; touch();
+    b.parentElement.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.s === x.status)));
+    const h = $('#headcounts'); if (h) h.innerHTML = countChips(p); return; }
+  if (a === 'bulk') { const key = b.dataset.k + b.dataset.s;
+    if (S.armed !== key) { S.armed = key; $('#plist').innerHTML = tPruefList(p); return relist(); }
+    S.armed = null; p.kapitel[+b.dataset.k].positionen.forEach(x => { if (!x.status) { x.status = b.dataset.s; if (b.dataset.s === 'io' && !x.pruefart) x.pruefart = 'Sichtprüfung'; } }); touch();
+    S.keepScroll = window.scrollY; return render(); }
+  if (a === 'cam') { camTarget = b.dataset.pos || null; return $('#fileCam').click(); }
+  if (a === 'mediathek') { camTarget = null; return $('#fileImg').click(); }
+  if (a === 'foto') return showFoto(b.dataset.id);
+  if (a === 'addTodo') { p.todos = p.todos || []; p.todos.push({ nr: 'Z' + (p.todos.length + 1), text: '', wer: '', frist: '', erledigt: false }); touch(); await render(); const t = $(`#t-${p.todos.length - 1}`); t && t.focus(); return; }
+  if (a === 'addTln') { const n = $('#nt-name').value.trim(); if (!n) return toast('Bitte einen Namen eintragen.');
+    (p.teilnehmer = p.teilnehmer || []).push({ name: n, rolle: $('#nt-rolle').value, funktion: $('#nt-fkt').value.trim(), firma: $('#nt-firma').value.trim(), anwesend: true }); S.tlnOpen = true; touch(); return render(); }
+  if (a === 'delTln') { const t = p.teilnehmer[+b.dataset.i]; if ((p.unterschriften || []).some(u => u.name === t.name)) return toast('Teilnehmer hat bereits unterschrieben. Erst die Unterschrift entfernen.');
+    p.teilnehmer.splice(+b.dataset.i, 1); touch(); return render(); }
+  if (a === 'addFzg' || a === 'delFzg') { const v = await dbGet('vorhaben', p ? p.vorhabenId : S.vid); v.fahrzeuge = v.fahrzeuge || [];
+    if (a === 'addFzg') v.fahrzeuge.push({ kennzeichen: '', fin: '' }); else v.fahrzeuge.splice(+b.dataset.i, 1); v.geaendert = new Date().toISOString();
+    await dbPut('vorhaben', v); S.keepScroll = window.scrollY; return render(); }
+  if (a === 'padClear') { const pd = pads.get(b.dataset.i); pd.ctx.clearRect(0, 0, pd.cv.width, pd.cv.height); pd.state.box = [1e9, 1e9, -1, -1]; return; }
+  if (a === 'padSave') { const i = b.dataset.i, png = padPng(i); if (!png) return toast('Bitte zuerst unterschreiben.');
+    const t = p.teilnehmer[i]; p.unterschriften = (p.unterschriften || []).filter(u => u.name !== t.name);
+    p.unterschriften.push({ name: t.name, rolle: t.rolle || '', funktion: t.funktion, firma: t.firma, ort: $(`#so-${i}`).value.trim(), datum: $(`#sd-${i}`).value, bild: png, erfasst: new Date().toISOString(), inhalt: await inhaltHash(p) });
+    touch(); S.keepScroll = window.scrollY; await render(); return toast(`Unterschrift ${t.name} gespeichert`); }
+  if (a === 'sigRedo') { p.unterschriften = p.unterschriften.filter(u => u.name !== b.dataset.name); touch(); S.keepScroll = window.scrollY; return render(); }
+  if (a === 'export') { b.disabled = true; try { await doExport(b.dataset.id); } catch (err) { toast('Export fehlgeschlagen: ' + err.message); } b.disabled = false; return; }
+  if (a === 'print') return window.print();
+  if (a === 'import') return $('#fileImport').click();
+  if (a === 'lb') return $('#fileLB').click();
+  if (a === 'neuP') return neuPDialog(await dbGet('vorhaben', S.vid));
+  if (a === 'folge') return folge(b.dataset.id);
+  if (a === 'delV') { if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Vorhaben mit allen Abnahmen und Fotos wirklich löschen? Nochmals tippen'; return; }
+    const ps = (await dbAll('protokolle')).filter(x => x.vorhabenId === S.vid);
+    for (const x of ps) { for (const id of [...(x.fotos || []), ...allPos(x).flatMap(y => y.fotos || [])]) await dbDel('blobs', id); await dbDel('protokolle', x.id); }
+    await dbDel('vorhaben', S.vid); S.view = 'home'; toast('Vorhaben gelöscht.'); return render(); }
+  if (a === 'settings') return settings();
+});
+document.addEventListener('change', async e => {
+  const t = e.target, p = S.prot;
+  if (locked(p) && (t.dataset.act === 'anw' || t.dataset.act === 'todoDone')) return;
+  if (t.dataset.act === 'anw') { p.teilnehmer[t.dataset.i].anwesend = t.checked; touch(); return; }
+  if (t.dataset.act === 'todoDone') { p.todos[t.dataset.i].erledigt = t.checked; touch(); return; }
+  if (t.id === 'kapsel') { S.kap = t.value; $('#plist').innerHTML = tPruefList(p); return relist(); }
+  if (t.id === 'fileCam' || t.id === 'fileImg') { const fs = [...t.files]; t.value = ''; if (fs.length) try { await addPhotos(fs); } catch (err) { toast('Foto konnte nicht gespeichert werden: ' + err.message); } return; }
+  if (t.id === 'fileLB') { const f = t.files[0]; t.value = ''; if (f) await lbDialog(f); return; }
+  if (t.id === 'fileImport') { const f = t.files[0]; t.value = ''; if (!f) return;
+    try { await importPackage(JSON.parse(await f.text())); S.view = 'home'; render(); } catch (err) { toast('Import fehlgeschlagen: ' + err.message); } }
+});
+let qT, vT;
+document.addEventListener('input', e => {
+  const t = e.target, p = S.prot;
+  if (t.id === 'q') { clearTimeout(qT); qT = setTimeout(() => { S.q = t.value; $('#plist').innerHTML = tPruefList(p); relist(); }, 250); return; }
+  if ((t.dataset.vbind || t.dataset.fbind) && locked(p)) return;
+  if (t.dataset.vbind || t.dataset.fbind) { clearTimeout(vT); vT = setTimeout(async () => { const v = await dbGet('vorhaben', p ? p.vorhabenId : S.vid);
+      if (t.dataset.vbind) v[t.dataset.vbind] = t.value.trim(); else v.fahrzeuge[+t.dataset.i][t.dataset.fbind] = t.value.trim(); v.geaendert = new Date().toISOString();
+      await dbPut('vorhaben', v); $('#savestate').textContent = 'gespeichert'; }, 400); return; }
+  if (!p || locked(p)) return;
+  if (t.dataset.bind) { p[t.dataset.bind] = t.value; touch(); }
+  else if (t.dataset.pbind) { allPos(p).find(x => x.id === t.dataset.pos)[t.dataset.pbind] = t.value; touch(); }
+  else if (t.dataset.tbind) { p.todos[t.dataset.i][t.dataset.tbind] = t.value; touch(); }
+});
+
+async function settings() {
+  const ich = (await meinName()) || { name: '', funktion: '', firma: 'Ingenieurbüro für Flottenmanagement Scheller' };
+  let armed = false;
+  const d = dialog(`<h2>Einstellungen</h2>
+    <h3>Ich (Teilnehmer des Ingenieurbüros)</h3>
+    <div class="grid2"><input id="s-name" value="${esc(ich.name)}" placeholder="Name"><input id="s-fkt" value="${esc(ich.funktion)}" placeholder="Funktion, z. B. Technische Begleitung"><input id="s-firma" value="${esc(ich.firma)}" placeholder="Firma"></div>
+    <button class="primary" data-x="ich">Speichern</button>
+    <h3>Gerät</h3>
+    <div class="small" id="stinfo">Speicher wird geprüft …</div>
+    <button data-x="persist">Daten dauerhaft auf dem iPad halten</button>
+    <button data-x="uebung">Übungsvorhaben zurücksetzen</button>
+    <button class="danger" data-x="wipe">Alle Daten auf diesem Gerät löschen …</button>
+    <div class="small muted">Version 1 · Stand 02.12.2026 · Daten bleiben ausschließlich auf diesem Gerät, bis du sie exportierst.</div>
+    <button data-x="close">Schließen</button>`,
+  async (x, d, btn) => {
+    if (x === 'ich') { const n = d.querySelector('#s-name').value.trim(); await dbPut('meta', { k: 'ich', v: n ? { name: n, funktion: d.querySelector('#s-fkt').value.trim(), firma: d.querySelector('#s-firma').value.trim() } : null }); toast('Gespeichert.'); d.remove(); render(); }
+    if (x === 'persist') { const ok = navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : false; toast(ok ? 'Daten werden dauerhaft gehalten.' : 'Das Gerät hat die dauerhafte Speicherung nicht bestätigt.'); }
+    if (x === 'uebung') { await importPackage(JSON.parse($('#seed').textContent), true); for (const p of JSON.parse($('#seed').textContent).protokolle) await dbPut('protokolle', p); toast('Übungsvorhaben zurückgesetzt.'); d.remove(); S.view = 'home'; render(); }
+    if (x === 'wipe') { if (!armed) { armed = true; btn.textContent = 'Wirklich alles löschen? Nochmals tippen'; return; }
+      for (const s of ['vorhaben', 'protokolle', 'blobs']) for (const o of await dbAll(s)) await dbDel(s, keyOf(s, o));
+      d.remove(); S.view = 'home'; S.prot = null; render(); toast('Alle Daten gelöscht.'); }
+  });
+  (async () => { try { const pe = navigator.storage && await navigator.storage.persisted(); const es = navigator.storage && await navigator.storage.estimate();
+    d.querySelector('#stinfo').textContent = `${idb ? 'Speicher: IndexedDB' : 'Speicher: nur Arbeitsspeicher (Daten gehen beim Schließen verloren)'} · ${pe ? 'dauerhaft' : 'nicht dauerhaft markiert'}${es ? ` · belegt ${(es.usage / 1048576).toFixed(1)} MB` : ''}`; } catch (e) { d.querySelector('#stinfo').textContent = idb ? 'Speicher: IndexedDB' : 'Speicher: Arbeitsspeicher'; } })();
+}
+
+/* ================================================================ Start */
+function net() { const n = $('#net'); const on = navigator.onLine; n.textContent = on ? 'online' : 'offline'; n.classList.toggle('off', !on); n.title = on ? '' : 'Alle Eingaben bleiben auf dem iPad gespeichert.'; }
+window.addEventListener('pagehide', () => { flush().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush().catch(() => {}); });
+window.addEventListener('online', net); window.addEventListener('offline', net);
+(async () => {
+  net();
+  idb = await openDB();
+  try { if (!(await dbGet('meta', 'seeded'))) { await importPackage(JSON.parse($('#seed').textContent), true); await dbPut('meta', { k: 'seeded', v: 1 }); } }
+  catch (e) { toast('Übungsdaten konnten nicht geladen werden: ' + e.message); }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  render();
+})();
+})();
+</script>
+</body></html>
